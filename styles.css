@@ -1,13 +1,4 @@
-.prompt {
-  background: #e7dfd2;
-  border-left: 8px solid #8b6f47;
-  padding: 0.6em 1em;
-  margin-bottom: 0.8em;
-  border-radius: 6px;
-  font-size: 0.9em;
-}
-.reveal table { font-size: 0.85em; }
-.reveal table th { background: #3f4a3c; color: #f7f3ec; }
 .reveal .slide-logo { max-height: 70px !important; }
+.reveal table { font-size: 0.85em; }
 .reveal .gt_table { font-size: 0.8em !important; }
-.big-number { font-size: 2.2em; color: #a0522d; font-weight: bold; }
+.reveal .aside { color: #4a5a50; }

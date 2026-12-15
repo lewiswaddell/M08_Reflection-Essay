@@ -29,7 +29,7 @@ format:
     embed-resources: true
     css: styles.css
     title-slide-attributes:
-      data-background-color: "#3f4a3c"
+      data-background-color: "#3B2A20"
 bibliography: references.bib
 editor: visual
 execute:
@@ -60,7 +60,7 @@ canva <- tibble(file = keep, issue = seq_along(keep)) |>
 pct <- function(x, d = 1) paste0(formatC(100 * x, format = "f", digits = d), "%")
 ```
 
-# Prompt 1: What {gtsummary} Can Do {background-color="#3f4a3c"}
+# Prompt 1: What {gtsummary} Can Do {background-color="#3B2A20"}
 
 ## Prompt 1: Capabilities and value
 
@@ -166,7 +166,7 @@ At the Center for Customer Insights and Digital Marketing, I report the same met
 Both cases come down to reproducibility: the table updates when the data updates, and I never retype a number.
 :::
 
-# Prompt 2: From the Creator {background-color="#3f4a3c"}
+# Prompt 2: From the Creator {background-color="#3B2A20"}
 
 ## Prompt 2.1: gtsummary vs. gt vs. gtExtras
 
@@ -202,7 +202,7 @@ Sjoberg explained that the "gt" in gtsummary refers to {gt}, which gtsummary use
 Source for all three: @sjoberg_2021_talk.
 :::
 
-# Prompt 3: Cross-Tabulation on CEP Data {background-color="#3f4a3c"}
+# Prompt 3: Cross-Tabulation on CEP Data {background-color="#3B2A20"}
 
 ## Prompt 3: My CEP data
 
@@ -286,12 +286,13 @@ lo <- slice_min(mob, share, n = 1); hi <- slice_max(mob, share, n = 1)
 #| fig-width: 7
 #| fig-height: 4.5
 ggplot(mob, aes(issue, share)) +
-  geom_col(fill = "#3f4a3c") +
-  geom_hline(yintercept = overall_mob, linetype = "dashed", color = "#a0522d") +
+  geom_col(fill = "#A9562E") +
+  geom_hline(yintercept = overall_mob, linetype = "dashed", color = "#7A8450") +
   scale_y_continuous(labels = scales::percent) +
   labs(x = NULL, y = "Mobile share of views") +
   theme_minimal(base_size = 13) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        plot.background = element_rect(fill = "#FAF6EF", colour = NA))
 ```
 :::
 
@@ -309,7 +310,7 @@ ggplot(mob, aes(issue, share)) +
 The test is about the mix of devices, not the number of views. Big issues and small issues are both fine; what changes is the desktop share.
 :::
 
-# Prompt 4: Multiple Regression on CEP Data {background-color="#3f4a3c"}
+# Prompt 4: Multiple Regression on CEP Data {background-color="#3B2A20"}
 
 ## Prompt 4: What drives link clicks?
 
@@ -390,14 +391,14 @@ More readers means more clicks, so I should compare designs on **click rate** (c
 Small sample warning: 13 rows and 3 predictors leaves 9 degrees of freedom. Treat the mobile coefficient as a hint to test, not a finding.
 :::
 
-# References {background-color="#3f4a3c"}
+# References {background-color="#3B2A20"}
 
 ## References
 
 ::: {#refs}
 :::
 
-# Appendix {background-color="#3f4a3c"}
+# Appendix {background-color="#3B2A20"}
 
 ## GitHub Repo and Pages
 

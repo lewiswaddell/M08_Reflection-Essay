@@ -1,12 +1,55 @@
 /*-- scss:defaults --*/
-$body-bg: #f7f3ec;
-$body-color: #2f2a24;
-$link-color: #a0522d;
-$presentation-heading-color: #3f4a3c;
-$presentation-heading-font: "Georgia", serif;
-$presentation-font-size-root: 38px;
-$code-block-bg: #efe8dc;
+// Earthtone palette, matched to my professional portfolio
+$espresso:   #3B2A20;
+$clay:       #C8834F;
+$terracotta: #A9562E;
+$sage:       #7A8450;
+$sand:       #EFE6D8;
+$cream:      #FAF6EF;
+$taupe:      #8C7663;
+
+$body-bg:                    $cream;
+$body-color:                 $espresso;
+$link-color:                 $terracotta;
+$presentation-heading-color: $espresso;
+$presentation-heading-font:  "Fraunces", Georgia, serif;
+$font-family-sans-serif:     "Inter", "Helvetica Neue", Arial, sans-serif;
+$presentation-font-size-root: 34px;
+$code-block-bg:              $sand;
 
 /*-- scss:rules --*/
-.reveal .slide-number { color: #a08a68 !important; }
-.reveal .footer { color: #a08a68; }
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+// Mixin: one reusable card recipe for prompt boxes and callouts
+@mixin earth-card($accent) {
+  background: $sand;
+  border-left: 8px solid $accent;
+  border-radius: 6px;
+  padding: 0.5em 0.9em;
+  margin-bottom: 0.8em;
+}
+
+.prompt { @include earth-card($clay); font-size: 0.85em; }
+
+// Slide titles get the portfolio's clay underline
+.reveal h2 { font-weight: 600; border-bottom: 4px solid $clay; padding-bottom: 0.2em; }
+.reveal .has-dark-background h2 { border-bottom: none; }
+
+// Title slide, same as the portfolio deck
+#title-slide { text-align: left; }
+#title-slide .title { font-size: 2.2em; }
+#title-slide .title, #title-slide .quarto-title-author-name,
+#title-slide .quarto-title-affiliation, #title-slide .date { color: $cream !important; }
+#title-slide .subtitle { color: $clay !important; }
+#title-slide .quarto-title-authors { justify-content: flex-start; }
+
+// Tables: espresso header row, sand striping
+.reveal table th { background: $espresso; color: $cream; }
+.reveal table tbody tr:nth-child(even) { background: rgba($sand, 0.6); }
+
+// Callouts, footer, and slide number
+.reveal .callout-note { border-left-color: $sage !important; }
+.reveal .footer { color: $taupe; }
+.reveal .slide-number { color: $terracotta !important; background: transparent !important; }
+.reveal .aside { color: $taupe; }
+.reveal pre code { font-size: 0.9em; line-height: 1.5; }
