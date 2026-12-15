@@ -1,0 +1,12 @@
+/*-- scss:defaults --*/
+$body-bg: #f7f3ec;
+$body-color: #2f2a24;
+$link-color: #a0522d;
+$presentation-heading-color: #3f4a3c;
+$presentation-heading-font: "Georgia", serif;
+$presentation-font-size-root: 38px;
+$code-block-bg: #efe8dc;
+
+/*-- scss:rules --*/
+.reveal .slide-number { color: #a08a68 !important; }
+.reveal .footer { color: #a08a68; }

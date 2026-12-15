@@ -1,0 +1,405 @@
+---
+title: "Summary Tables with gtsummary"
+subtitle: "M08 Reflection Essay"
+author: "Leeann Lewis-Waddell"
+institute: "IBM 6500, Cal Poly Pomona"
+date: "`r paste0(format(Sys.Date(), '%B '), as.integer(format(Sys.Date(), '%d')), format(Sys.Date(), ', %Y'))`"
+format:
+  revealjs:
+    output-file: index.html
+    theme: [serif, custom.scss]
+    width: 1600
+    height: 900
+    logo: logo.svg
+    footer: "Summary Tables with gtsummary | M08 Reflection"
+    transition: slide
+    transition-speed: default
+    incremental: false
+    toc: true
+    toc-depth: 1
+    toc-title: "Roadmap"
+    slide-number: true
+    scrollable: true
+    smaller: true
+    code-fold: false
+    code-overflow: wrap
+    number-sections: false
+    number-depth: 5
+    embed-resources: true
+    css: styles.css
+    title-slide-attributes:
+      data-background-color: "#3f4a3c"
+bibliography: references.bib
+editor: visual
+execute:
+  echo: true
+  message: false
+  warning: false
+  freeze: auto
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(gtsummary)
+library(gt)
+
+# Collins Concierge website insights (Canva exports), one file per issue.
+# File names are export timestamps, so sorting keeps issue order.
+files <- sort(list.files("data/concierge-canva", pattern = "\\.csv$",
+                         full.names = TRUE))
+dupe  <- duplicated(tools::md5sum(files))   # one export is a byte-identical copy
+keep  <- files[!dupe]
+
+canva <- tibble(file = keep, issue = seq_along(keep)) |>
+  mutate(data = map(file, read_csv, show_col_types = FALSE)) |>
+  unnest(data)
+
+pct <- function(x, d = 1) paste0(formatC(100 * x, format = "f", digits = d), "%")
+```
+
+# Prompt 1: What {gtsummary} Can Do {background-color="#3f4a3c"}
+
+## Prompt 1: Capabilities and value
+
+::: prompt
+**Prompt:** In Step 1, you have seen how to create a summary table and modify it for various statistical analyses. Summarize the package's capabilities as explained by the speaker. How may the {gtsummary} benefit you for your school work or career?
+:::
+
+:::::::: columns
+:::: {.column width="55%"}
+{gtsummary} turns a data frame or a fitted model into a table you could publish, usually in a single pipe [@jung_gtsummary_lecture].
+
+::: incremental
+- **Describe:** `tbl_summary()` reads each variable's type and picks the statistic for you: median (IQR) for continuous, n (%) for categorical and dichotomous.
+- **Compare groups:** `add_p()` picks the test (Wilcoxon rank sum, chi-square), `add_difference()` gives Welch t-tests and tests of proportions with a confidence interval, and `add_q()` adjusts for multiple comparisons.
+- **Cross-tabulate:** `tbl_cross()` builds a contingency table with totals, ready for a chi-square test.
+- **Model:** `tbl_regression()` and `tbl_uvregression()` summarize OLS and logistic models. Add-ons include odds ratios, global p-values, VIF, and AIC/BIC.
+- **Combine and style:** `tbl_merge()` and `tbl_stack()` join tables, the `modify_*()` family edits headers, footnotes and captions, and journal themes restyle every table at once.
+:::
+::::
+
+::::: {.column width="45%"}
+::: {.fragment .fade-in}
+**The lesson I'll remember most**
+
+Showing a mean in the table does **not** make `add_p()` run a t-test. It still runs Wilcoxon on the medians. To compare means, you need `add_difference()`.
+:::
+
+::: {.fragment .fade-in}
+**One more:** `as_gt()` hands the table to {gt}, so every gt function (like `tab_header()`) still works.
+:::
+:::::
+::::::::
+
+::: notes
+The lecture kept coming back to one idea: the defaults are smart, but you need to know what each default is doing before you report it.
+:::
+
+## The add_p() trap, live
+
+```{r}
+#| output-location: column
+trial |>
+  select(trt, age, marker) |>
+  tbl_summary(
+    by = trt,
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    missing = "no"
+  ) |>
+  add_p(pvalue_fun = label_style_pvalue(digits = 2)) |>
+  bold_labels()
+```
+
+. . .
+
+```{r}
+#| output-location: column
+trial |>
+  select(trt, age, marker) |>
+  tbl_summary(
+    by = trt,
+    statistic = all_continuous() ~ "{mean} ({sd})",
+    missing = "no"
+  ) |>
+  add_difference(pvalue_fun = label_style_pvalue(digits = 2)) |>
+  bold_labels()
+```
+
+::: aside
+Same means in both tables. The footnotes show the switch from the Wilcoxon rank sum test to the Welch two sample t-test.
+:::
+
+## How {gtsummary} helps me
+
+::: r-fit-text
+Less copy and paste, more analysis.
+:::
+
+. . .
+
+::::: columns
+::: {.column width="50%"}
+**School: my CEP**
+
+My CEP is **Building Sustainable Demand for The Restaurant at Kellogg Ranch (RKR)**. My objective is AO1, "Newsletter Design and Reservation Growth." Its report will need:
+
+- Click rates for each newsletter design, compared side by side
+- Tests showing whether a difference is real
+- Clean tables for our faculty reviewers
+:::
+
+::: {.column width="50%"}
+**Career: Digital Marketing Specialist**
+
+At the Center for Customer Insights and Digital Marketing, I report the same metrics over and over. With a gtsummary table in a Quarto file, I can:
+
+- Re-run the report when new data comes in
+- Trust that the numbers in the text match the table
+- Restyle everything with one theme line
+:::
+:::::
+
+::: notes
+Both cases come down to reproducibility: the table updates when the data updates, and I never retype a number.
+:::
+
+# Prompt 2: From the Creator {background-color="#3f4a3c"}
+
+## Prompt 2.1: gtsummary vs. gt vs. gtExtras
+
+::: prompt
+**Prompt:** In Step 2, you watched the extended presentation of the {gtsummary} package by Dr. Daniel Sjoberg, the very creator of the package. How does it differ from gt and gtExtras?
+:::
+
+Sjoberg explained that the "gt" in gtsummary refers to {gt}, which gtsummary uses in the background to draw its tables [@sjoberg_2021_talk].
+
+|   | **{gt}** | **{gtExtras}** | **{gtsummary}** |
+|----|----|----|----|
+| **Job** | General grammar for building any table | Add-ons that extend {gt} | Statistical summary and model tables |
+| **Starting point** | A data frame you have already summarized | A {gt} table | Raw data or a fitted model |
+| **Does the statistics?** | No | No | Yes: picks tests, runs models, formats p-values |
+| **Typical use** | Styling, formatting, headers | Themes, sparklines, small charts inside cells | Table 1, cross-tabs, regression tables |
+| **Output** | HTML best; other formats still being built | Same as {gt} | {gt} by default, or flextable, huxtable, kable |
+
+: How the three packages divide the work
+
+## Prompt 2.2: Three things I learned from Sjoberg
+
+::: prompt
+**Prompt:** Give three things you learned newly that were not explained in the lecture in Step 1.
+:::
+
+::: incremental
+1.  **`inline_text()` pulls numbers into the write-up.** You pass it a table and a variable, and it returns the estimate, CI, and p-value as text. The numbers in my paragraphs then always match the table.
+2.  **`tbl_strata()` builds stratified tables.** It repeats any gtsummary table inside each level of a variable, then merges the results. Sjoberg also showed how the building blocks (`tbl_cross`, `add_stat`, `tbl_merge`, `tbl_stack`) can make a custom table like a Cochran-Mantel-Haenszel table, which still works with every `modify_*` and `bold_*` function.
+3.  **Print engines and more themes.** {gt} is the default, but Word output looks better through {flextable}, and `as_hux_table()` can export raw LaTeX. Besides journal themes, there is `theme_gtsummary_compact()` for tighter tables, language themes that translate headers, and themes that stack (the last one wins).
+:::
+
+::: aside
+Source for all three: @sjoberg_2021_talk.
+:::
+
+# Prompt 3: Cross-Tabulation on CEP Data {background-color="#3f4a3c"}
+
+## Prompt 3: My CEP data
+
+::: prompt
+**Prompt:** Apply what you learned to your MSDM CEP data. Choose two appropriate variables for cross-tabulation and show if the two variables are associated or not. Use appropriate statistics to test if the two variables are associated. Code, produce the table, and interpret the result.
+:::
+
+My AO1 data comes from Canva's website insights for **The Collins Concierge**, the newsletter where RKR's section runs. Each export covers one issue and lists page views by device and source, plus clicks on each link.
+
+```{r}
+#| output-location: column
+# 14 exports, one is an exact copy
+length(files); sum(dupe)
+
+canva |>
+  count(Dimension, wt = Count, name = "total")
+```
+
+. . .
+
+**My two variables:**
+
+- **Issue** (13 unique issues, oldest to newest)
+- **Device** used for each page view (Desktop or Mobile)
+
+Each page view is one observation, so the question is: **does the desktop/mobile mix change from issue to issue?** This matters for AO1. If the mix shifts, a design test has to account for device, since a section can look different on a phone.
+
+## Building the view-level data
+
+```{r}
+views_dev <- canva |>
+  filter(Dimension == "device", Name != "Tablet") |>   # drop 7 tablet views
+  transmute(issue  = factor(sprintf("Issue %02d", issue)),
+            device = factor(Name, levels = c("Desktop", "Mobile")),
+            Count) |>
+  uncount(Count)                                        # one row per page view
+
+attr(views_dev$issue,  "label") <- "Concierge issue"
+attr(views_dev$device, "label") <- "Device"
+
+nrow(views_dev)
+```
+
+::: aside
+Tablets made up only 7 views across all issues. With expected counts under 5 they would break the chi-square test, so they are left out, the same way Dr. Jung dropped sparse "No answer" cells in the GSS example [@jung_gtsummary_lecture].
+:::
+
+## Issue by device: tbl_cross() with chi-square
+
+```{r}
+#| label: tbl-cross
+#| tbl-cap: "Table 1. Page views by device for each Collins Concierge issue (row %)"
+tab_cross <- views_dev |>
+  tbl_cross(row = issue, col = device, percent = "row") |>
+  add_p(pvalue_fun = label_style_pvalue(digits = 3)) |>
+  bold_labels()
+tab_cross
+```
+
+## What Table 1 shows
+
+```{r}
+#| include: false
+chi <- chisq.test(table(views_dev$issue, views_dev$device))
+mob <- views_dev |>
+  count(issue, device) |>
+  group_by(issue) |>
+  mutate(share = n / sum(n)) |>
+  filter(device == "Mobile") |>
+  ungroup()
+overall_mob <- mean(views_dev$device == "Mobile")
+lo <- slice_min(mob, share, n = 1); hi <- slice_max(mob, share, n = 1)
+```
+
+:::::: columns
+::: {.column width="55%"}
+```{r}
+#| label: fig-mobile
+#| fig-cap: "Figure 1. Mobile share of page views by issue"
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4.5
+ggplot(mob, aes(issue, share)) +
+  geom_col(fill = "#3f4a3c") +
+  geom_hline(yintercept = overall_mob, linetype = "dashed", color = "#a0522d") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = NULL, y = "Mobile share of views") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+:::
+
+:::: {.column width="45%"}
+::: incremental
+- **Result:** χ²(`r chi$parameter`) = `r round(chi$statistic, 2)`, p = `r format.pval(chi$p.value, digits = 2)`. Since p \< .05, I reject the null hypothesis. **Issue and device are associated.**
+- **Overall,** `r pct(overall_mob)` of views came from mobile (dashed line in @fig-mobile).
+- **By issue,** mobile ranged from `r pct(lo$share)` (`r lo$issue`) to `r pct(hi$share)` (`r hi$issue`), as @tbl-cross shows.
+- **Why it matters for AO1:** the device mix is not stable. When I compare button placement or image vs. video, I should report click rates by device or control for mobile share. Otherwise a "better" design might just be an issue that more people opened on desktop.
+:::
+::::
+::::::
+
+::: notes
+The test is about the mix of devices, not the number of views. Big issues and small issues are both fine; what changes is the desktop share.
+:::
+
+# Prompt 4: Multiple Regression on CEP Data {background-color="#3f4a3c"}
+
+## Prompt 4: What drives link clicks?
+
+::: prompt
+**Prompt:** Using the MSDM CEP data, run multiple regression. The dependent variable can be continuous or dichotomous. Regress a dependent variable on a set of independent variables. Code, produce the table, and interpret the result.
+:::
+
+Here, each **issue** is one row (n = 13).
+
+| Role   | Variable     | What it measures                                |
+|--------|--------------|-------------------------------------------------|
+| **DV** | `clicks`     | Total link clicks in the issue                  |
+| **IV** | `views`      | Page views (reach)                              |
+| **IV** | `mobile_pct` | Percent of views from mobile                    |
+| **IV** | `issue`      | Issue order, oldest to newest (trend over time) |
+
+: Model variables
+
+```{r}
+issues <- canva |>
+  group_by(issue) |>
+  summarise(views  = sum(Count[Dimension == "country"]),
+            mobile = sum(Count[Dimension == "device" & Name == "Mobile"]),
+            clicks = sum(Count[Dimension == "link"]),
+            .groups = "drop") |>
+  mutate(mobile_pct = 100 * mobile / views)
+
+attr(issues$clicks, "label")     <- "Link clicks"
+attr(issues$views, "label")      <- "Page views"
+attr(issues$mobile_pct, "label") <- "Mobile share of views (%)"
+attr(issues$issue, "label")      <- "Issue order"
+
+m1 <- lm(clicks ~ views + mobile_pct + issue, data = issues)
+```
+
+## Regression table
+
+```{r}
+#| label: tbl-reg
+#| tbl-cap: "Table 2. OLS regression of link clicks per issue"
+tab_reg <- m1 |>
+  tbl_regression(
+    pvalue_fun = label_style_pvalue(digits = 3),
+    estimate_fun = label_style_number(digits = 2)
+  ) |>
+  add_vif() |>
+  add_glance_source_note(include = c(r.squared, adj.r.squared, statistic, p.value, nobs)) |>
+  bold_p(t = 0.05) |>
+  bold_labels() |>
+  modify_caption("**Dependent variable: link clicks per issue**")
+tab_reg
+```
+
+## What Table 2 shows
+
+```{r}
+#| include: false
+g <- broom::glance(m1)
+```
+
+::: incremental
+- **The model fits well.** Together, the three predictors explain `r round(100 * g$r.squared)`% of the variation in clicks (adjusted R² = `r round(g$adj.r.squared, 2)`), F(`r g$df`, `r g$df.residual`) = `r round(g$statistic, 2)`, p = `r format.pval(g$p.value, digits = 2)`.
+- **Reach is what matters.** Page views are the only significant predictor: `r inline_text(tab_reg, variable = views)`. Holding the other two constant, about 10 more views bring about 4 more clicks.
+- **Mobile share points the wrong way, but not significantly:** `r inline_text(tab_reg, variable = mobile_pct)`. Issues with more phone readers tend to get fewer clicks, but with 13 issues I can't rule out chance.
+- **No trend over time:** `r inline_text(tab_reg, variable = issue)`. Engagement is not drifting up or down across the semester.
+- **No multicollinearity worries:** all VIFs are close to 1.
+:::
+
+. . .
+
+::: callout-note
+## What this means for AO1
+
+More readers means more clicks, so I should compare designs on **click rate** (clicks ÷ views), not raw clicks. The mobile result backs up Table 1: design tests should check how the RKR section works on a phone. With only 13 issues, these are baseline patterns. The Fall and Spring tests will add the issues needed for firmer conclusions.
+:::
+
+::: notes
+Small sample warning: 13 rows and 3 predictors leaves 9 degrees of freedom. Treat the mobile coefficient as a hint to test, not a finding.
+:::
+
+# References {background-color="#3f4a3c"}
+
+## References
+
+::: {#refs}
+:::
+
+# Appendix {background-color="#3f4a3c"}
+
+## GitHub Repo and Pages
+
+**Live deck (GitHub Pages):** [https://lewiswaddell.github.io/M08_Reflection-Essay/](https://lewiswaddell.github.io/M08_Reflection-Essay/){target="_blank"}
+
+**Source code (GitHub repo):** [https://github.com/lewiswaddell/M08_Reflection-Essay.git](https://github.com/lewiswaddell/M08_Reflection-Essay.git){target="_blank"}
