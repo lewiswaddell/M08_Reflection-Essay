@@ -3,7 +3,8 @@ title: "Summary Tables with gtsummary"
 subtitle: "M08 Reflection Essay"
 author: "Leeann Lewis-Waddell"
 institute: "IBM 6500, Cal Poly Pomona"
-date: "`r paste0(format(Sys.Date(), '%B '), as.integer(format(Sys.Date(), '%d')), format(Sys.Date(), ', %Y'))`"
+date: today
+date-format: "MMMM D, YYYY"
 format:
   revealjs:
     output-file: index.html
